@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from pathlib import Path
 
-from app.sec.client import EdgarClient
+from debt_radar.edgar import EdgarClient
 
 
 ROOT = Path(__file__).resolve().parents[1]

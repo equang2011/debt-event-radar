@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from pathlib import Path
 from urllib.parse import urljoin
 
-from app.sec.client import EdgarClient
+from debt_radar.edgar import EdgarClient
 from scripts.edgar_spike import find_candidate_filings, save_results, fetch_document
 
 
