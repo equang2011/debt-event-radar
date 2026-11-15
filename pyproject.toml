@@ -2,12 +2,13 @@
 name = "debt-event-radar"
 version = "0.1.0"
 description = "Point-in-time debt events extracted from SEC EDGAR financing exhibits"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 
 dependencies = [
     "httpx",
     "beautifulsoup4>=4.9.0",
     "scikit-learn>=1.4",
+    "tzdata",
 ]
 
 [project.optional-dependencies]
