@@ -1,6 +1,8 @@
+from pathlib import Path
 import time
 
-from app.sec.client import EdgarClient
+
+from debt_radar.edgar import EdgarClient
 
 
 def find_candidate_filings(client, cik, limit=18):
@@ -40,7 +42,9 @@ def find_candidate_filings(client, cik, limit=18):
 
 
 def main():
-    client = EdgarClient("edgar-amendments ericwquang@gmail.com")
+    client = EdgarClient(
+        "edgar-amendments ericwquang@gmail.com", cache_dir=Path("data/raw")
+    )
     data = client.get_submissions("12927")
     recent = data["filings"]["recent"]
 
