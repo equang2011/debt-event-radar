@@ -41,9 +41,9 @@ issuer list → submissions JSON → candidate 8-Ks (Items 1.01 / 2.03)
 
 ## Running the spikes
 
-From the repo root (the code is not yet packaged, so it is not pip-installable):
+From the repo root:
 
 ```bash
-pip install httpx "beautifulsoup4>=4.9.0" "scikit-learn>=1.4" pytest ruff
+pip install -e ".[dev]"
 python -m scripts.multi_issuer_spike
 ```

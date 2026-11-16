@@ -11,3 +11,6 @@ __pycache__/
 .env
 .pytest_cache/
 .ruff_cache/
+
+
+scratch-notes.txt
