@@ -1,3 +1,36 @@
+# Experiment Log
+
+## 2026-11-15
+- Built: pip-installable package (`pip install -e ".[dev]"`); EdgarClient rate limiting (0.15s gap) and retries with backoff (1s/2s/4s) on 429/5xx/timeouts. 23 tests.
+- Learned: pyproject sections belong to different tools; retry only temporary errors; time.monotonic for measuring gaps, wall clock for timestamps.
+- Next: SQLite `filings` table and `save_candidates` (idempotent on accession).
+
+
+## 2026-11-14
+
+**Built**
+- `parse_acceptance_ts()`: parses SEC `acceptanceDateTime`, rejects values with no timezone, normalizes to UTC. 7 tests.
+- `EdgarClient` in `debt_radar/edgar.py` with an on-disk cache for `/Archives/` documents (immutable once accepted); submissions JSON is always fetched fresh. 4 tests, using a fake network (`httpx.MockTransport`).
+- `CandidateFiling` (Pydantic) and `select_candidate_filings()`: 8-Ks tagged Item 1.01 or 2.03, typed fields. 5 tests. 16 tests total.
+- Scripts switched to the new client.
+
+**Metric**
+- Boeing (CIK 12927): 111 8-Ks -> 23 candidates. The items filter removes ~80% of index-page fetches.
+- First candidate (accepted 2026-08-28 20:43:54 UTC) matches the filing header checked by hand on 2026-11-11 (16:43:54 Eastern).
+
+**Learned**
+- `astimezone()` on a naive datetime silently assumes the machine's local timezone, so check for a timezone before converting. A test caught this.
+- Windows needs the `tzdata` package for `zoneinfo`.
+- Windows text mode turns `\n` into `\r\n` on write; the cache uses `newline=""` so cached text matches the original exactly.
+- Every field read inside a loop over `recent` needs `[i]` (parallel lists).
+- `("1.01",) != ["1.01"]`: tuples and lists are never equal.
+
+**Open questions**
+- Item 1.01 alone may flag non-financing agreements (e.g. 2024-10-31, items 1.01/3.03/5.03). Check precision at the exhibit level.
+- 8-K/A excluded in v1; revisit if amendments carry financing exhibits.
+
+**Next**
+- Store candidates in a SQLite `filings` table.
 
 ## 2026-11-11
 
