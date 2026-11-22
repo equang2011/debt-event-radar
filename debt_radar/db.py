@@ -21,4 +21,26 @@ def init_db(conn: sqlite3.Connection) -> None:
 
 def save_candidates(conn: sqlite3.Connection, candidates: list[CandidateFiling]) -> int:
     """Insert candidates, skipping ones already stored. Returns how many were new."""
-    pass
+    count = 0
+    for c in candidates:
+        # convert filing date, acceptance ts, items
+        filing_date = c.filing_date.isoformat()
+        acceptance_ts = c.acceptance_ts.isoformat()
+        items = ",".join(c.items)
+
+        cursor = conn.execute(
+            "INSERT OR IGNORE INTO filings (accession,    cik, form, filing_date, acceptance_ts, items, primary_document) VALUES ?, ?, ?, ? ,? ,? ,?)",
+            (
+                c.accession,
+                c.cik,
+                c.form,
+                filing_date,
+                acceptance_ts,
+                items,
+                c.primary_document,
+            ),
+        )
+
+        count += cursor.rowcount
+    conn.commit()
+    return count
