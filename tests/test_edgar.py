@@ -23,7 +23,7 @@ class FakeClock:
         self.now += seconds
 
 
-def make_client(cache_dir, responses, fake):
+def make_client(cache_dir, responses, fake, max_retries=3):
     """Client whose network replays `responses` in order and records each request.
 
     Each item is a status code (int) or an exception class to raise.
@@ -43,6 +43,7 @@ def make_client(cache_dir, responses, fake):
         transport=httpx.MockTransport(handler),
         sleep=fake.sleep,
         clock=fake.clock,
+        max_retries=max_retries,
     )
     return client, calls
 
@@ -164,3 +165,32 @@ def test_gives_up_after_max_retries(tmp_path):
 
     assert len(calls) == 4  # first try + 3 retries
     assert fake.sleeps == [1, 2, 4]
+
+
+def test_retry_429_response_succeeds(tmp_path):
+    fake = FakeClock()
+
+    client, calls = make_client(tmp_path, [429, 200], fake)
+
+    assert client.get_text(SUBMISSIONS_URL) == BODY
+    assert len(calls) == 2
+    assert fake.sleeps == [1]
+
+
+def test_max_retries_equals_zero(tmp_path):
+    fake = FakeClock()
+
+    client, calls = make_client(tmp_path, [429, 200], fake, max_retries=0)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        client.get_text(SUBMISSIONS_URL)
+
+    assert len(calls) == 1
+    assert fake.sleeps == []
+
+
+"""
+
+
+Test 2 (a bit harder): max_retries=0 means one attempt and no retries. make_client doesn’t accept max_retries, so you’ll need to build the EdgarClient yourself in the test, or add a parameter to make_client. That design choice is yours.
+"""
