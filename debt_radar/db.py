@@ -1,5 +1,7 @@
 import sqlite3
 
+from debt_radar.candidates import CandidateFiling
+
 
 def init_db(conn: sqlite3.Connection) -> None:
 
@@ -15,3 +17,8 @@ def init_db(conn: sqlite3.Connection) -> None:
             )
     """)
     conn.commit()
+
+
+def save_candidates(conn: sqlite3.Connection, candidates: list[CandidateFiling]) -> int:
+    """Insert candidates, skipping ones already stored. Returns how many were new."""
+    pass
