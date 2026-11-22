@@ -64,23 +64,34 @@ class EdgarClient:
 
     def _get(self, url: str) -> httpx.Response:
         """GET with rate limiting, retrying temporary failures with backoff (1s, 2s, 4s)."""
-        for attempt in range(self.max_retries + 1):
-            is_last_attempt = attempt == self.max_retries
+
+        for i in range(0, self.max_retries + 1):
+            is_last_attempt = i == self.max_retries
             self._wait_for_turn()
+
             try:
                 response = self.client.get(url)
-            except httpx.TransportError:  # timeouts, dropped connections
+            except httpx.TransportError:
                 if is_last_attempt:
                     raise
-                self._sleep(2**attempt)
+                self._sleep(2**i)
                 continue
 
             if response.status_code in RETRY_STATUSES and not is_last_attempt:
-                self._sleep(2**attempt)
+                self._sleep(2**i)
                 continue
-
             response.raise_for_status()
             return response
+
+        # TODO 4: try to send the request
+        #   if httpx.TransportError happens:
+        #     on the last attempt, let it go up to the caller (section 5, bare raise)
+        #     otherwise, sleep 2**attempt and go to the next attempt (continue)
+
+        # TODO 5: if the status is worth retrying AND this isn't the last attempt:
+        #     sleep 2**attempt and go to the next attempt
+
+        # TODO 6: raise an error for any bad status, otherwise return the response
 
     def _wait_for_turn(self) -> None:
         """Sleep just long enough to keep min_interval between requests."""
