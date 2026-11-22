@@ -18,7 +18,7 @@ def test_init_db_is_repeatable_and_keys_on_accession():
             "8-K",
             "2026-10-27",
             "2026-10-27T11:30:23+00:00",
-            "1.01, 9.01",
+            "1.01,9.01",
             "a1.htm",
         ),
     )
@@ -32,7 +32,7 @@ def test_init_db_is_repeatable_and_keys_on_accession():
             "8-K",
             "2026-10-27",
             "2026-10-27T11:30:23+00:00",
-            "1.01, 9.01",
+            "1.01,9.01",
             "a1.htm",
         ),
     )
