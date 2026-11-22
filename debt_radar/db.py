@@ -29,7 +29,7 @@ def save_candidates(conn: sqlite3.Connection, candidates: list[CandidateFiling])
         items = ",".join(c.items)
 
         cursor = conn.execute(
-            "INSERT OR IGNORE INTO filings (accession,    cik, form, filing_date, acceptance_ts, items, primary_document) VALUES ?, ?, ?, ? ,? ,? ,?)",
+            "INSERT OR IGNORE INTO filings (accession,    cik, form, filing_date, acceptance_ts, items, primary_document) VALUES (?, ?, ?, ? ,? ,? ,?)",
             (
                 c.accession,
                 c.cik,
