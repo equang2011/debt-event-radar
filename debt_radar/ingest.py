@@ -35,13 +35,17 @@ def run_ingest(conn, client, issuers) -> int:
     total_new = 0
     for issuer in issuers:
         name, cik = issuer["name"], issuer["cik"]
-        submissions = client.get_submissions(cik)
 
-        candidates = select_candidate_filings(cik, submissions)
-        new = save_candidates(conn, candidates)
-        total_new += new
+        try:
+            submissions = client.get_submissions(cik)
 
-        print(f"{name} ({cik}): {len(candidates)} candidates, {new} new")
+            candidates = select_candidate_filings(cik, submissions)
+            new = save_candidates(conn, candidates)
+            total_new += new
+
+            print(f"{name} ({cik}): {len(candidates)} candidates, {new} new")
+        except httpx.HTTPError as e:
+            print(f"FAILED {name} ({cik}): {e}")
 
     return total_new
 
