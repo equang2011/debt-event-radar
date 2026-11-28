@@ -1,6 +1,8 @@
 """Run the pipeline: fetch submissions, select candidates, save them."""
 
+import os
 import sqlite3
+from dotenv import load_dotenv
 from pathlib import Path
 
 import httpx
@@ -51,6 +53,12 @@ def run_ingest(conn, client, issuers) -> int:
 
 
 def main() -> None:
+    load_dotenv()
+    user_agent = os.environ.get("SEC_USER_AGENT")
+
+    if not user_agent:
+        raise SystemExit("Set SEC_USER_AGENT in a .env file (see .env.example)")
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     init_db(conn)
