@@ -83,16 +83,6 @@ class EdgarClient:
             response.raise_for_status()
             return response
 
-        # TODO 4: try to send the request
-        #   if httpx.TransportError happens:
-        #     on the last attempt, let it go up to the caller (section 5, bare raise)
-        #     otherwise, sleep 2**attempt and go to the next attempt (continue)
-
-        # TODO 5: if the status is worth retrying AND this isn't the last attempt:
-        #     sleep 2**attempt and go to the next attempt
-
-        # TODO 6: raise an error for any bad status, otherwise return the response
-
     def _wait_for_turn(self) -> None:
         """Sleep just long enough to keep min_interval between requests."""
         if self._last_request_at is not None:
