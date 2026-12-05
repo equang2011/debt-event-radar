@@ -1,5 +1,10 @@
 # Experiment Log
 
+## 2026-11-28
+- Error policy (skip failed issuers, report), FakeClient tests for run_ingest, SEC User-Agent from .env.
+- Exhibit fixtures saved via EdgarClient (browser "Save as" alters HTML and links, so fixtures must come through the production code path).
+- Lesson: "EX-10" substring matches "EX-101" XBRL files, so the rule must be type.startswith("EX-10.").
+
 ## 2026-11-15
 - Built: pip-installable package (`pip install -e ".[dev]"`); EdgarClient rate limiting (0.15s gap) and retries with backoff (1s/2s/4s) on 429/5xx/timeouts. 23 tests.
 - Learned: pyproject sections belong to different tools; retry only temporary errors; time.monotonic for measuring gaps, wall clock for timestamps.
