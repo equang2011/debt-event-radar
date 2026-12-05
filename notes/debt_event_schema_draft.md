@@ -1,3 +1,8 @@
+class ParentReference(BaseModel):
+    title: str                      # "Five-Year Credit Agreement"
+    dated_as_of: date | None
+    administrative_agent: str | None
+
 class DebtEvent(BaseModel):
     # Where it came from (links back to your pipeline)
     accession: str
