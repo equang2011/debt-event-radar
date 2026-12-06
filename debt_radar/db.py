@@ -1,6 +1,7 @@
 import sqlite3
 
 from debt_radar.candidates import CandidateFiling
+from debt_radar.exhibits import Exhibit
 
 
 def init_db(conn: sqlite3.Connection) -> None:
@@ -16,6 +17,18 @@ def init_db(conn: sqlite3.Connection) -> None:
             primary_document TEXT NOT NULL
             )
     """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS exhibits (
+            accession TEXT NOT NULL,
+            exhibit_type TEXT NOT NULL,
+            description TEXT NOT NULL,
+            document_name TEXT NOT NULL,
+            document_url TEXT NOT NULL,
+            PRIMARY KEY (accession, document_name)
+        )
+    """)
+
     conn.commit()
 
 
@@ -41,6 +54,26 @@ def save_candidates(conn: sqlite3.Connection, candidates: list[CandidateFiling])
             ),
         )
 
+        count += cursor.rowcount
+    conn.commit()
+    return count
+
+
+def save_exhibits(conn: sqlite3.Connection, exhibits: list[Exhibit]) -> int:
+    """Insert exhibits, skipping ones already stored. Returns how many were new."""
+    count = 0
+    for e in exhibits:
+
+        cursor = conn.execute(
+            "INSERT OR IGNORE INTO exhibits (accession, exhibit_type, description, document_name, document_url) VALUES (?, ?, ?, ? ,?)",
+            (
+                e.accession,
+                e.exhibit_type,
+                e.description,
+                e.document_name,
+                e.document_url,
+            ),
+        )
         count += cursor.rowcount
     conn.commit()
     return count
