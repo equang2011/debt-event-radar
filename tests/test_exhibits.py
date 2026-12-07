@@ -80,7 +80,7 @@ def test_save_exhibits_allows_same_document_name_in_different_filings():
         exhibit_type="EX-10.1",
         description="credit agreement",
         document_name="ex101.htm",
-        document_url="https://example.com/a1/ex101.htm",
+        document_url="https://example.com/a2/ex101.htm",
     )
 
     saved = save_exhibits(conn, [in_a1, in_a2])
