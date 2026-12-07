@@ -1,6 +1,8 @@
 from pathlib import Path
+import sqlite3
 
-from debt_radar.exhibits import parse_exhibit_index
+from debt_radar.db import init_db, save_exhibits
+from debt_radar.exhibits import parse_exhibit_index, Exhibit
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -31,3 +33,58 @@ def test_drawdown_without_ex10_returns_nothing():
     exhibits = parse_exhibit_index(html, "0000012927-20-000020")
 
     assert exhibits == []
+
+
+def test_save_exhibit_skips_already_stored():
+    conn = sqlite3.connect(":memory:")
+    init_db(conn)
+
+    first = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/ex101.htm",
+    )
+    second = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.2",
+        description="amendment",
+        document_name="ex102.htm",
+        document_url="https://example.com/ex102.htm",
+    )
+
+    first_count = save_exhibits(conn, [first, second])
+    assert first_count == 2
+
+    second_count = save_exhibits(conn, [first, second])
+    assert second_count == 0
+
+    count = conn.execute("SELECT COUNT (*) from exhibits").fetchone()[0]
+    assert count == 2
+
+
+def test_save_exhibits_allows_same_document_name_in_different_filings():
+    conn = sqlite3.connect(":memory:")
+    init_db(conn)
+
+    in_a1 = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/a1/ex101.htm",
+    )
+    in_a2 = Exhibit(
+        accession="A2",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/a1/ex101.htm",
+    )
+
+    saved = save_exhibits(conn, [in_a1, in_a2])
+    assert saved == 2
+
+    count = conn.execute("SELECT COUNT (*) from exhibits").fetchone()[0]
+    assert count == 2
