@@ -2,7 +2,8 @@ from datetime import date, datetime, timezone
 import sqlite3
 
 from debt_radar.candidates import CandidateFiling
-from debt_radar.db import init_db, save_candidates
+from debt_radar.exhibits import Exhibit
+from debt_radar.db import init_db, save_candidates, save_exhibits
 
 
 def test_init_db_is_repeatable_and_keys_on_accession():
@@ -74,4 +75,59 @@ def test_save_candidates_skips_already_stored_filings():
     assert second == 0
 
     count = conn.execute("SELECT COUNT (*) from filings").fetchone()[0]
+    assert count == 2
+
+
+def test_save_exhibit_skips_already_stored():
+    conn = sqlite3.connect(":memory:")
+    init_db(conn)
+
+    first = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/ex101.htm",
+    )
+    second = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.2",
+        description="amendment",
+        document_name="ex102.htm",
+        document_url="https://example.com/ex102.htm",
+    )
+
+    first_count = save_exhibits(conn, [first, second])
+    assert first_count == 2
+
+    second_count = save_exhibits(conn, [first, second])
+    assert second_count == 0
+
+    count = conn.execute("SELECT COUNT (*) from exhibits").fetchone()[0]
+    assert count == 2
+
+
+def test_save_exhibits_allows_same_document_name_in_different_filings():
+    conn = sqlite3.connect(":memory:")
+    init_db(conn)
+
+    in_a1 = Exhibit(
+        accession="A1",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/a1/ex101.htm",
+    )
+    in_a2 = Exhibit(
+        accession="A2",
+        exhibit_type="EX-10.1",
+        description="credit agreement",
+        document_name="ex101.htm",
+        document_url="https://example.com/a2/ex101.htm",
+    )
+
+    saved = save_exhibits(conn, [in_a1, in_a2])
+    assert saved == 2
+
+    count = conn.execute("SELECT COUNT (*) from exhibits").fetchone()[0]
     assert count == 2
