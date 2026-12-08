@@ -9,8 +9,9 @@ import httpx
 
 
 from debt_radar.candidates import select_candidate_filings
-from debt_radar.db import init_db, save_candidates
+from debt_radar.db import init_db, save_candidates, save_exhibits
 from debt_radar.edgar import EdgarClient
+from debt_radar.exhibits import index_url, parse_exhibit_index
 
 ISSUERS = [
     {"name": "Boeing", "cik": "12927"},
@@ -50,6 +51,24 @@ def run_ingest(conn, client, issuers) -> int:
             print(f"FAILED {name} ({cik}): {e}")
 
     return total_new
+
+
+def ingest_exhibits(conn, client) -> int:
+    """Fetch each stored filing's index page and save its EX-10 exhibits.
+
+    Returns how many exhibits were new."""
+    rows = conn.execute(
+        "SELECT cik, accession FROM filings ORDER by accession"
+    ).fetchall()
+    total = 0
+    for cik, accession in rows:
+        try:
+            html = client.get_text(index_url(cik, accession))
+            exhibits = parse_exhibit_index(html, accession)
+            total += save_exhibits(conn, exhibits)
+        except (httpx.HTTPError, ValueError) as e:
+            print(f"FAILED {accession}: {e}")
+    return total
 
 
 def main() -> None:

@@ -6,6 +6,14 @@ from pydantic import BaseModel
 SEC_BASE_URL = "https://www.sec.gov"
 
 
+def index_url(cik: str, accession: str) -> str:
+    """URL of a filing's index page on EDGAR."""
+    folder = accession.replace("-", "")
+    return (
+        f"{SEC_BASE_URL}/Archives/edgar/data/{int(cik)}/{folder}/{accession}-index.html"
+    )
+
+
 class Exhibit(BaseModel):
     accession: str
     exhibit_type: str
@@ -18,6 +26,9 @@ def parse_exhibit_index(html: str, accession: str) -> list[Exhibit]:
     """Return the EX-10 exhibits listed in a filing's index page."""
     soup = BeautifulSoup(html, "html.parser")
     table = soup.find("table", summary="Document Format Files")
+
+    if table is None:
+        raise ValueError(f"No document table found for {accession}")
 
     exhibits = []
     for row in table.find_all("tr"):
