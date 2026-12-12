@@ -85,6 +85,9 @@ def main() -> None:
     total = run_ingest(conn, client, ISSUERS)
     print(f"Total new filings: {total}")
 
+    exhibits_new = ingest_exhibits(conn, client)
+    print(f"Total new exhibits: {exhibits_new}")
+
 
 if __name__ == "__main__":
     main()
