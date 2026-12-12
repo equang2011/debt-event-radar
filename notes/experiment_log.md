@@ -1,5 +1,22 @@
 # Experiment Log
 
+## 2026-12-11
+
+- First real run of ingest_exhibits over 214 filings (13 issuers): 139 EX-10 exhibits saved, 0 FAILED lines.
+- My guess was [N] filings with an EX-10. Actual: [N]. [one line on why I was off]
+- SQL: 131 filings have no EX-10 (LEFT JOIN exhibits ... WHERE e.accession IS NULL).
+  About 82 filings have at least one. [check: 131 + COUNT(DISTINCT accession) = COUNT(*) filings]
+- Spot-checked 2 of the 131 on sec.gov: HCA (2026-11-05) has Exhibit 1.1, an underwriting agreement for a note offering. Delta (2026-11-06) has [types]. Neither has an EX-10, so the parser is correct on these two. [random sample of 3 more: result]
+- Learned: Items 1.01/2.03 only say an agreement or obligation exists, not that an EX-10 is attached. Bond deals attach EX-1 or EX-4. "EX-10." needs the dot, or EX-101 (XBRL) matches.
+- Learned: LEFT JOIN keeps unmatched rows as NULLs; filter with IS NULL, never = NULL.
+- Gotcha: Python buffers stdout when piped, so output appeared all at once at the end.
+- Decision: note issuances stay out of M1 (different fields, schema and labels).
+- Open question: store all exhibit types and filter at query time? It would let me
+  put a number on the scope cut in the README.
+- Open question: what is the grain of DebtEvent, one row per document or per instrument?
+  Some documents have several tranches (the HCA notes have 7).
+- Next: decide the two open questions, then finish DebtEvent v0 and pick ~40 exhibits for the gold set, split by issuer.
+
 ## 2026-11-28
 - Error policy (skip failed issuers, report), FakeClient tests for run_ingest, SEC User-Agent from .env.
 - Exhibit fixtures saved via EdgarClient (browser "Save as" alters HTML and links, so fixtures must come through the production code path).
