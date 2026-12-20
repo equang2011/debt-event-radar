@@ -66,8 +66,8 @@ def test_ingest_saves_skips_failures_and_is_repeatable():
         }
     )
 
-    assert ingest_exhibits(conn, client) == 1
-    assert ingest_exhibits(conn, client) == 0
+    assert ingest_exhibits(conn, client) == (1, 1)
+    assert ingest_exhibits(conn, client) == (0, 1)
 
     count = conn.execute("SELECT COUNT(*) FROM exhibits").fetchone()[0]
     assert count == 1
@@ -84,4 +84,4 @@ def test_page_without_a_document_table_is_skipped():
         }
     )
 
-    assert ingest_exhibits(conn, client) == 1
+    assert ingest_exhibits(conn, client) == (1, 1)

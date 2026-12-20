@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import sqlite3
 
 from debt_radar.candidates import CandidateFiling
@@ -26,6 +27,19 @@ def init_db(conn: sqlite3.Connection) -> None:
             document_name TEXT NOT NULL,
             document_url TEXT NOT NULL,
             PRIMARY KEY (accession, document_name)
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS ingest_run (
+            id INTEGER PRIMARY KEY,
+            started_at TEXT NOT NULL,
+            finished_at TEXT,
+            status TEXT NOT NULL CHECK (status IN ('running', 'ok', 'failed')),
+            new_filings INTEGER,
+            new_exhibits INTEGER,
+            failed INTEGER,
+            error TEXT
         )
     """)
 
@@ -77,3 +91,29 @@ def save_exhibits(conn: sqlite3.Connection, exhibits: list[Exhibit]) -> int:
         count += cursor.rowcount
     conn.commit()
     return count
+
+
+def start_run(conn) -> int:
+    """Record that a run started. Returns its id."""
+    started_at = datetime.now(timezone.utc).isoformat()
+    cursor = conn.execute(
+        "INSERT INTO ingest_run (started_at, status) VALUES (?, ?)",
+        (started_at, "running"),
+    )
+    conn.commit()
+    return cursor.lastrowid
+
+
+def finish_run(
+    conn, run_id, status, new_filings, new_exhibits, failed, error=None
+) -> None:
+    """Record how a run ended."""
+    finished_at = datetime.now(timezone.utc).isoformat()
+    conn.execute(
+        """UPDATE ingest_run
+           SET finished_at = ?, status = ?, new_filings = ?,
+               new_exhibits = ?, failed = ?, error = ?
+           WHERE id = ?""",
+        (finished_at, status, new_filings, new_exhibits, failed, error, run_id),
+    )
+    conn.commit()

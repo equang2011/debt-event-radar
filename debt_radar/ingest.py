@@ -9,7 +9,7 @@ import httpx
 
 
 from debt_radar.candidates import select_candidate_filings
-from debt_radar.db import init_db, save_candidates, save_exhibits
+from debt_radar.db import init_db, save_candidates, save_exhibits, start_run, finish_run
 from debt_radar.edgar import EdgarClient
 from debt_radar.exhibits import index_url, parse_exhibit_index
 
@@ -53,14 +53,15 @@ def run_ingest(conn, client, issuers) -> int:
     return total_new
 
 
-def ingest_exhibits(conn, client) -> int:
+def ingest_exhibits(conn, client) -> tuple[int, int]:  # 1. new return type
     """Fetch each stored filing's index page and save its EX-10 exhibits.
 
-    Returns how many exhibits were new."""
+    Returns (new exhibits, failed filings)."""
     rows = conn.execute(
         "SELECT cik, accession FROM filings ORDER by accession"
     ).fetchall()
     total = 0
+    failed = 0  # 2. start a counter
     for cik, accession in rows:
         try:
             html = client.get_text(index_url(cik, accession))
@@ -68,7 +69,8 @@ def ingest_exhibits(conn, client) -> int:
             total += save_exhibits(conn, exhibits)
         except (httpx.HTTPError, ValueError) as e:
             print(f"FAILED {accession}: {e}")
-    return total
+            failed += 1  # 3. count it
+    return total, failed  #    and return both
 
 
 def main() -> None:
@@ -80,13 +82,23 @@ def main() -> None:
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
+
     init_db(conn)
     client = EdgarClient("debt-event-radar ericwquang@gmail.com", cache_dir=CACHE_DIR)
-    total = run_ingest(conn, client, ISSUERS)
-    print(f"Total new filings: {total}")
+    run_id = start_run(conn)
 
-    exhibits_new = ingest_exhibits(conn, client)
-    print(f"Total new exhibits: {exhibits_new}")
+    try:
+        total = run_ingest(conn, client, ISSUERS)
+        print(f"Total new filings: {total}")
+
+        exhibits_new, exhibits_failed = ingest_exhibits(conn, client)
+        print(f"Total new exhibits: {exhibits_new} ({exhibits_failed} filings failed)")
+
+        finish_run(conn, run_id, "ok", total, exhibits_new, exhibits_failed)
+
+    except Exception as e:
+        finish_run(conn, run_id, "failed", None, None, None, error=repr(e))
+        raise
 
 
 if __name__ == "__main__":
