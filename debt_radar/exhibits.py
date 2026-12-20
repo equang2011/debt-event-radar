@@ -22,6 +22,20 @@ class Exhibit(BaseModel):
     document_url: str
 
 
+DROPPED_PREFIXES = (
+    "EX-101.",
+    "EX-104",
+)  # XBRL and cover-page data: machine files, not documents
+
+
+def is_kept(exhibit_type: str) -> bool:
+    """True for documents worth storing: the main 8-K and every exhibit except machine data."""
+    clean = exhibit_type.strip()
+    if clean.startswith(DROPPED_PREFIXES):
+        return False
+    return clean in ("8-K", "8-K/A") or clean.startswith("EX-")
+
+
 def parse_exhibit_index(html: str, accession: str) -> list[Exhibit]:
     """Return the EX-10 exhibits listed in a filing's index page."""
     soup = BeautifulSoup(html, "html.parser")
@@ -37,7 +51,7 @@ def parse_exhibit_index(html: str, accession: str) -> list[Exhibit]:
             continue
 
         exhibit_type = cells[3].get_text(strip=True)
-        if not exhibit_type.startswith("EX-10."):
+        if not is_kept(exhibit_type):
             continue
 
         description = cells[1].get_text(strip=True)
