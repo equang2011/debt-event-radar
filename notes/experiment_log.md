@@ -1,9 +1,16 @@
 # Experiment Log
+##12-
 
-##
 
-## 12-20
-Added ingest_run; fixed SEC_USER_AGENT bug; tests now count failures.
+## 2026-12-21
+- 132 of 215 filings have no EX-10; 67 of those have an EX-1 or EX-4 (likely offerings, not checked). Out of scope for extraction, but stored.
+- Copied 215 filings into Postgres; second run inserted 0 (ON CONFLICT DO NOTHING).
+
+## 2026-12-20
+- Stored all document types except machine data: +591 rows (214 main 8-Ks + 377 other exhibits), 0 failures. Runs now recorded in ingest_run.
+
+## 2026-12-19
+- Added ingest_run; fixed SEC_USER_AGENT bug; tests now count failures.
 
 ## 2026-12-11
 
