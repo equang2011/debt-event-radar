@@ -1,5 +1,10 @@
 # Experiment Log
 
+##
+
+## 12-20
+Added ingest_run; fixed SEC_USER_AGENT bug; tests now count failures.
+
 ## 2026-12-11
 
 - First real run of ingest_exhibits over 214 filings (13 issuers): 139 EX-10 exhibits saved, 0 FAILED lines.
